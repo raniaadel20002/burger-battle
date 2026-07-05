@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      margin: 0
+    }
+
+    #game {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+      background: url("garden.png") center/cover;
+    }
+
+    img {
+      position: absolute;
+    }
+
+    #player {
+      position: absolute;
+    }
+
+    #hud {
+      position: fixed;
+      top: 16px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .hud-panel {
+      background: linear-gradient(135deg, #0B1220, #16213E);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 2px solid rgba(59, 130, 246, 0.4);
+      border-radius: 18px;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 
+                  inset 0 2px 8px rgba(59, 130, 246, 0.15),
+                  0 0 12px rgba(59, 130, 246, 0.15);
+      position: relative;
+      overflow: hidden;
+      pointer-events: auto;
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                  box-shadow 0.2s ease, 
+                  border-color 0.2s ease;
+      animation: gentleGlow 4s infinite ease-in-out;
+    }
+
+    .hud-panel:hover {
+      transform: translateY(-2px) scale(1.02);
+      border-color: rgba(59, 130, 246, 0.8);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 
+                  inset 0 2px 12px rgba(59, 130, 246, 0.25),
+                  0 0 20px rgba(59, 130, 246, 0.3);
+    }
+
+    /* Gentle glow pulse every few seconds */
+    @keyframes gentleGlow {
+      0%, 100% {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 
+                    inset 0 2px 8px rgba(59, 130, 246, 0.15),
+                    0 0 12px rgba(59, 130, 246, 0.15);
+        border-color: rgba(59, 130, 246, 0.4);
+      }
+      50% {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 
+                    inset 0 2px 10px rgba(59, 130, 246, 0.25),
+                    0 0 18px rgba(59, 130, 246, 0.3);
+        border-color: rgba(59, 130, 246, 0.6);
+      }
+    }
+
+    /* Slow shine moving across the panel */
+    .hud-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -150%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.12),
+        transparent
+      );
+      transform: skewX(-20deg);
+      animation: shine 4.5s infinite linear;
+    }
+
+    @keyframes shine {
+      0% { left: -150%; }
+      20% { left: 150%; }
+      100% { left: 150%; }
+    }
+
+
+
+    .score-avatar {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      position: static;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+
+    .score-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.6rem;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .burger-icon {
+      position: static;
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      vertical-align: middle;
+      image-rendering: pixelated;
+      background: transparent;
+      border: none;
+      display: inline-block;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* Pop, Bounce, Glow animation on collection */
+    @keyframes burgerBounce {
+      0% { transform: scale(1) translateY(0); }
+      30% { transform: scale(1.3) translateY(-6px); }
+      50% { transform: scale(0.9) translateY(2px); }
+      70% { transform: scale(1.1) translateY(-2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    @keyframes countPop {
+      0% { transform: scale(1); color: #fff; }
+      50% { transform: scale(1.35); color: #60A5FA; }
+      100% { transform: scale(1); color: #fff; }
+    }
+
+    @keyframes cardGlowPulse {
+      0% {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 
+                    inset 0 2px 8px rgba(59, 130, 246, 0.15),
+                    0 0 12px rgba(59, 130, 246, 0.15);
+        border-color: rgba(59, 130, 246, 0.4);
+      }
+      15% {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 
+                    inset 0 2px 18px rgba(59, 130, 246, 0.5),
+                    0 0 35px rgba(59, 130, 246, 0.7);
+        border-color: rgba(59, 130, 246, 0.9);
+      }
+      100% {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 
+                    inset 0 2px 8px rgba(59, 130, 246, 0.15),
+                    0 0 12px rgba(59, 130, 246, 0.15);
+        border-color: rgba(59, 130, 246, 0.4);
+      }
+    }
+
+    .hud-panel.pulse-glow {
+      animation: cardGlowPulse 0.5s ease-out;
+    }
+
+    .hud-panel.pulse-glow .burger-icon {
+      animation: burgerBounce 0.5s ease-out;
+    }
+
+    .hud-panel.pulse-glow .count-val {
+      animation: countPop 0.4s ease-out;
+    }
+
+    #overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+    }
+
+    #overlay.show {
+      display: flex;
+    }
+
+    #panel {
+      background: #fff;
+      border-radius: 16px;
+      padding: 40px 60px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+      font-family: sans-serif;
+    }
+
+    #result {
+      margin-bottom: 24px;
+    }
+
+    #trophy {
+      font-size: 2.4rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    #winnerSprite {
+      position: static;
+      width: 90px;
+      display: block;
+      margin: 0 auto 12px;
+    }
+
+    #resultMsg {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #222;
+    }
+
+    #playAgainBtn {
+      padding: 12px 32px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      background: #4caf50;
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    #playAgainBtn:hover {
+      background: #43a047;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="hud">
+    <div id="p1-score" class="hud-panel score-card">
+      <img src="player.gif" class="score-avatar" alt="P1">
+      <span class="score-text"><img src="food.png" class="burger-icon" alt="burger"> <span id="p1-count" class="count-val">0</span></span>
+    </div>
+
+    <div id="p2-score" class="hud-panel score-card">
+      <img src="bot.gif" class="score-avatar" alt="P2">
+      <span class="score-text"><img src="food.png" class="burger-icon" alt="burger"> <span id="p2-count" class="count-val">0</span></span>
+    </div>
+  </div>
+
+  <div id="game"></div>
+
+  <div id="overlay">
+    <div id="panel">
+      <div id="result">
+        <span id="trophy"></span>
+        <img id="winnerSprite" src="" alt="winner">
+        <div id="resultMsg"></div>
+      </div>
+      <button id="playAgainBtn">Play Again</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
